@@ -12,7 +12,8 @@
   import { getAssetActions } from '#lib/services/asset.service.ts';
   import { getPersonAssetActions } from '#lib/services/person.service.ts';
   import { getStackActions } from '#lib/services/stack.service.ts';
-  import { getSharedLink, withoutIcons } from '#lib/utils.ts';
+  import { mediaQueryManager } from '#lib/stores/media-query-manager.svelte.ts';
+  import { getSharedLink, isEnabled, withoutIcons } from '#lib/utils.ts';
   import {
     AssetTypeEnum,
     type AlbumResponseDto,
@@ -66,7 +67,12 @@
     onAction: () => setPlayOriginalVideo(!isPlayingOriginalVideo),
   });
 
-  const Actions = $derived(getAssetActions($t, { ...asset, stackPrimaryAssetId: stack?.primaryAssetId }, album));
+  const showDesktopActions = $derived(!mediaQueryManager.pointerCoarse);
+  const Actions = $derived(
+    getAssetActions($t, { ...asset, stackPrimaryAssetId: stack?.primaryAssetId }, album, stack, {
+      showDesktopActions,
+    }),
+  );
   const StackActions = $derived(getStackActions($t, stack, asset));
   const sharedLink = getSharedLink();
 </script>
@@ -107,6 +113,36 @@
     <ActionButton action={Actions.Favorite} />
     <ActionButton action={Actions.Unfavorite} />
     <ActionButton action={Actions.Edit} />
+
+    {#if isEnabled(Actions.EditInPhotoshop)}
+      <Tooltip text={$t('edit_in_photoshop')}>
+        {#snippet child({ props })}
+          <button
+            {...props}
+            type="button"
+            class="inline-flex size-10 items-center justify-center rounded-full hover:bg-dark/10"
+            aria-label={$t('edit_in_photoshop')}
+            onclick={(event) => Actions.EditInPhotoshop.onAction({ event, action: Actions.EditInPhotoshop })}
+          >
+            <svg viewBox="0 0 24 24" class="size-[18px]" aria-hidden="true">
+              <rect width="24" height="24" rx="5" fill="#31A8FF" />
+              <text
+                x="12"
+                y="16.5"
+                text-anchor="middle"
+                fill="#fff"
+                font-size="12"
+                font-weight="700"
+                font-family="Arial, sans-serif"
+              >
+                Ps
+              </text>
+            </svg>
+          </button>
+        {/snippet}
+      </Tooltip>
+    {/if}
+
     <ActionButton action={Actions.Trash} />
     <ActionButton action={Actions.PermanentlyDelete} />
 
@@ -115,6 +151,7 @@
         <ActionMenuItem action={Actions.PlaySlideshow} />
 
         <ActionMenuItem action={Actions.Download} />
+        <ActionMenuItem action={Actions.DownloadRaw} />
         <ActionMenuItem action={Actions.DownloadOriginal} />
         <ActionMenuItem action={Actions.Restore} />
 

@@ -78,7 +78,12 @@
   const thumbnailData = $derived(getPeopleThumbnailUrl(person));
 
   let timelineManager = $state<TimelineManager>() as TimelineManager;
-  const options = $derived({ visibility: AssetVisibility.Timeline, personId: person.id, withPartners: true });
+  const options = $derived({
+    visibility: AssetVisibility.Timeline,
+    personId: person.id,
+    withPartners: true,
+    withStacked: true,
+  });
 
   let viewMode: PersonPageViewMode = $state(PersonPageViewMode.VIEW_ASSETS);
   let isEditingName = $state(false);
@@ -346,6 +351,7 @@
       {person}
       bind:timelineManager
       {options}
+      withStacked={true}
       assetInteraction={assetMultiSelectManager}
       isSelectionMode={viewMode === PersonPageViewMode.SELECT_PERSON}
       singleSelect={viewMode === PersonPageViewMode.SELECT_PERSON}

@@ -28,7 +28,7 @@
   let { data }: Props = $props();
 
   let timelineManager = $state<TimelineManager>() as TimelineManager;
-  const options = { visibility: AssetVisibility.Locked };
+  const options = { visibility: AssetVisibility.Locked, withStacked: true };
 
   const handleMoveOffLockedFolder = (assetIds: string[]) => {
     assetMultiSelectManager.clear();
@@ -50,7 +50,7 @@
   hideNavbar={assetMultiSelectManager.selectionActive}
   scrollbar={false}
 >
-  <Timeline enableRouting={true} bind:timelineManager {options} assetInteraction={assetMultiSelectManager}>
+  <Timeline enableRouting={true} bind:timelineManager {options} withStacked={true} assetInteraction={assetMultiSelectManager}>
     {#snippet empty()}
       <EmptyPlaceholder text={$t('no_locked_photos_message')} title={$t('nothing_here_yet')} class="mx-auto mt-10" />
     {/snippet}
